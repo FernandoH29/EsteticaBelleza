@@ -1,6 +1,7 @@
 package com.bellaimagen.dao;
 
 import com.bellaimagen.conexion.Conexion;
+import com.bellaimagen.conexion.FabricaConexion;
 import com.bellaimagen.modelo.Usuario;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -10,6 +11,12 @@ import org.mindrot.jbcrypt.BCrypt;
 
 public class UsuarioDAO {
 
+    private final FabricaConexion conexiones;
+    public UsuarioDAO() { this(Conexion::conectar); }
+    public UsuarioDAO(FabricaConexion conexiones) {
+        this.conexiones = java.util.Objects.requireNonNull(conexiones);
+    }
+
     public Usuario autenticar(String nombreUsuario, String contrasena)
             throws SQLException {
 
@@ -17,7 +24,7 @@ public class UsuarioDAO {
                 + "contrasena_hash, rol, estado "
                 + "FROM USUARIO WHERE usuario = ? LIMIT 1";
 
-        try (Connection conexion = Conexion.conectar();
+        try (Connection conexion = conexiones.abrir();
              PreparedStatement ps = conexion.prepareStatement(sql)) {
 
             ps.setString(1, nombreUsuario);
@@ -78,7 +85,7 @@ public class UsuarioDAO {
                 + "(nombre, usuario, contrasena_hash, rol, estado) "
                 + "VALUES (?, ?, ?, ?, 'Activo')";
 
-        try (Connection conexion = Conexion.conectar();
+        try (Connection conexion = conexiones.abrir();
              PreparedStatement ps = conexion.prepareStatement(sql)) {
 
             ps.setString(1, usuario.getNombre().trim());

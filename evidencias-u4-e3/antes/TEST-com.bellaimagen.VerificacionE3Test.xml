@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bellaimagen.VerificacionE3Test" time="0.324" tests="5" errors="1" skipped="0" failures="2">
+  <testcase name="rg01_dosServiciosConBufferDan150Minutos" classname="com.bellaimagen.VerificacionE3Test" time="0.194" />
+  <testcase name="re01_cancelarPersisteYLiberaHorario" classname="com.bellaimagen.VerificacionE3Test" time="0.041">
+    <error message="El estado seleccionado no es válido." type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: El estado seleccionado no es válido.
+	at com.bellaimagen.dao.CitaDAO.actualizarEstado(CitaDAO.java:274)
+	at com.bellaimagen.VerificacionE3Test.re01_cancelarPersisteYLiberaHorario(VerificacionE3Test.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+</error>
+  </testcase>
+  <testcase name="re03_permutaIncompatibleRechazadaSinInsertar" classname="com.bellaimagen.VerificacionE3Test" time="0.02">
+    <failure message="Expected java.sql.SQLException to be thrown, but nothing was thrown." type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: Expected java.sql.SQLException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3128)
+	at com.bellaimagen.VerificacionE3Test.re03_permutaIncompatibleRechazadaSinInsertar(VerificacionE3Test.java:57)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+</failure>
+  </testcase>
+  <testcase name="re04_textosUtf8SinMojibake" classname="com.bellaimagen.VerificacionE3Test" time="0.016">
+    <failure message="expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: expected: &lt;true&gt; but was: &lt;false&gt;
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:31)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:183)
+	at com.bellaimagen.VerificacionE3Test.re04_textosUtf8SinMojibake(VerificacionE3Test.java:63)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+</failure>
+  </testcase>
+  <testcase name="rg02_solapeRechazadoPeroHoraLimiteAceptada" classname="com.bellaimagen.VerificacionE3Test" time="0.026" />
+</testsuite>

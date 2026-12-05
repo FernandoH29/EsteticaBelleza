@@ -1,6 +1,7 @@
 package com.bellaimagen.dao;
 
 import com.bellaimagen.conexion.Conexion;
+import com.bellaimagen.conexion.FabricaConexion;
 import com.bellaimagen.modelo.Permuta;
 
 import java.sql.Connection;
@@ -12,6 +13,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PermutaDAO {
+
+    private final FabricaConexion conexiones;
+    public PermutaDAO() { this(Conexion::conectar); }
+    public PermutaDAO(FabricaConexion conexiones) {
+        this.conexiones = java.util.Objects.requireNonNull(conexiones);
+    }
 
     public void insertar(Permuta permuta) throws SQLException {
 
@@ -32,14 +39,50 @@ public class PermutaDAO {
                 VALUES (?, ?, ?, 'Pendiente')
                 """;
 
-        try (Connection conexion = Conexion.conectar();
-             PreparedStatement ps = conexion.prepareStatement(sql)) {
+        try (Connection conexion = conexiones.abrir()) {
+            validarCobertura(conexion, permuta);
+            try (PreparedStatement ps = conexion.prepareStatement(sql)) {
+                ps.setDate(1, Date.valueOf(permuta.getFecha()));
+                ps.setInt(2, permuta.getIdEspecialistaOrigen());
+                ps.setInt(3, permuta.getIdEspecialistaDestino());
+                ps.executeUpdate();
+            }
+        }
+    }
 
-            ps.setDate(1, Date.valueOf(permuta.getFecha()));
-            ps.setInt(2, permuta.getIdEspecialistaOrigen());
-            ps.setInt(3, permuta.getIdEspecialistaDestino());
+    private static String especialidad(String texto) {
+        if (texto == null) return "";
+        return java.text.Normalizer.normalize(texto.trim(), java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "").toLowerCase(java.util.Locale.ROOT);
+    }
 
-            ps.executeUpdate();
+    private void validarCobertura(Connection con, Permuta permuta) throws SQLException {
+        java.util.Map<Integer, String> tipos = new java.util.HashMap<>();
+        String consulta = "SELECT id_especialista, especialidad FROM ESPECIALISTA "
+                + "WHERE id_especialista IN (?, ?) AND estado = 'Activo'";
+        try (PreparedStatement ps = con.prepareStatement(consulta)) {
+            ps.setInt(1, permuta.getIdEspecialistaOrigen());
+            ps.setInt(2, permuta.getIdEspecialistaDestino());
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) tipos.put(rs.getInt(1), especialidad(rs.getString(2)));
+            }
+        }
+        if (tipos.size() != 2) throw new SQLException("Ambos especialistas deben existir y estar activos.");
+        String citas = "SELECT COUNT(*) FROM CITA WHERE id_especialista = ? "
+                + "AND estado IN ('Programada', 'En Atención') "
+                + "AND fecha_hora_inicio < ? AND fecha_hora_fin > ?";
+        try (PreparedStatement ps = con.prepareStatement(citas)) {
+            ps.setInt(1, permuta.getIdEspecialistaOrigen());
+            ps.setTimestamp(2, java.sql.Timestamp.valueOf(permuta.getFecha().plusDays(1).atStartOfDay()));
+            ps.setTimestamp(3, java.sql.Timestamp.valueOf(permuta.getFecha().atStartOfDay()));
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                String origen = tipos.get(permuta.getIdEspecialistaOrigen());
+                String destino = tipos.get(permuta.getIdEspecialistaDestino());
+                if (rs.getInt(1) > 0 && (origen.isEmpty() || !origen.equals(destino))) {
+                    throw new SQLException("El especialista destino no puede cubrir los servicios agendados: especialidad incompatible.");
+                }
+            }
         }
     }
 
@@ -64,7 +107,7 @@ public class PermutaDAO {
                 ORDER BY p.fecha DESC, p.id_permuta DESC
                 """;
 
-        try (Connection conexion = Conexion.conectar();
+        try (Connection conexion = conexiones.abrir();
              PreparedStatement ps = conexion.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
 
@@ -104,7 +147,7 @@ public class PermutaDAO {
                 WHERE id_permuta = ?
                 """;
 
-        try (Connection conexion = Conexion.conectar();
+        try (Connection conexion = conexiones.abrir();
              PreparedStatement ps = conexion.prepareStatement(sql)) {
 
             ps.setString(1, nuevoEstado);

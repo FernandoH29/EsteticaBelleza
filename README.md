@@ -20,7 +20,7 @@ Bella Imagen es un sistema de gestión para un establecimiento de estética y be
 Antes de ejecutar el proyecto se necesita instalar:
 
 1. JDK 25.
-2. Apache Maven 3.10 o superior.
+2. Apache Maven 3.9.11 (versión verificada en U4-E3).
 3. MySQL 8.0 o una base de datos MySQL compatible accesible desde la nube.
 4. Visual Studio Code.
 5. Git.
@@ -148,3 +148,12 @@ EsteticaBelleza/
 ## Repositorio
 
 GitHub: https://github.com/FernandoH29/EsteticaBelleza
+## Verificación U4-E3
+
+Ejecutar `mvn test` con JDK 25. Las 13 pruebas usan H2 2.3.232 en modo MySQL y datos ficticios; no requieren `.env`, no se conectan a Railway y no ejecutan ventanas JavaFX. La compilación incluye todo el código JavaFX. El éxito de estas pruebas no certifica MySQL 8, concurrencia ni interacción visual.
+
+Cambios: estado Cancelada en agenda/DAO; acceso de Recepcionista (Inicio, Clientes y Citas; catálogos y aprobación de permutas reservados a administración); rechazo de permutas con citas activas si las especialidades no coinciden; reparación de textos UTF-8. No se agrega un estado a MySQL: CITA.estado ya es VARCHAR sin restricción ENUM.
+
+La cobertura de permutas usa la especialidad textual normalizada, porque el esquema no tiene una relación servicio-especialista. No realiza el traslado de citas al aprobar solicitudes: ese comportamiento no se ha validado ni agregado. La política de roles del cliente no sustituye autorizaciones del servidor/base de datos.
+
+En evidencias-u4-e3/ se conservan logs y XML antes/después. Para el antes se instrumentó el código base únicamente con la fábrica de conexiones y las dependencias de pruebas; se ejecutaron cinco pruebas seleccionadas (cancelación, incompatibilidad, textos, duración y solapes). Las tres primeras fallaron y las dos regresiones pasaron. La prueba de acceso de Recepcionista se ejecutó solo después; antes se diagnosticó la condición restrictiva en LoginView.
