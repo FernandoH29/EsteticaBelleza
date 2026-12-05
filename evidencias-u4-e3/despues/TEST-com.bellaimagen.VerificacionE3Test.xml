@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bellaimagen.VerificacionE3Test" time="1.469" tests="13" errors="0" skipped="0" failures="0">
+  <testcase name="rg09_estadoInvalidoNoModifica" classname="com.bellaimagen.VerificacionE3Test" time="0.227" />
+  <testcase name="rg06_sinServiciosNoInserta" classname="com.bellaimagen.VerificacionE3Test" time="0.015" />
+  <testcase name="rg01_dosServiciosConBufferDan150Minutos" classname="com.bellaimagen.VerificacionE3Test" time="0.011" />
+  <testcase name="rg03_permutaCompatibleSeRegistra" classname="com.bellaimagen.VerificacionE3Test" time="0.02" />
+  <testcase name="re01_cancelarPersisteYLiberaHorario" classname="com.bellaimagen.VerificacionE3Test" time="0.021" />
+  <testcase name="re02_recepcionistaActivaAutenticaYEsAdmitida" classname="com.bellaimagen.VerificacionE3Test" time="0.552" />
+  <testcase name="re03_permutaIncompatibleRechazadaSinInsertar" classname="com.bellaimagen.VerificacionE3Test" time="0.012" />
+  <testcase name="re04_textosUtf8SinMojibake" classname="com.bellaimagen.VerificacionE3Test" time="0.009" />
+  <testcase name="rg07_permutaMismoEspecialistaNoInserta" classname="com.bellaimagen.VerificacionE3Test" time="0.009" />
+  <testcase name="rg02_solapeRechazadoPeroHoraLimiteAceptada" classname="com.bellaimagen.VerificacionE3Test" time="0.012" />
+  <testcase name="rg08_noReactivarCanceladaSobreOtroTurno" classname="com.bellaimagen.VerificacionE3Test" time="0.013" />
+  <testcase name="rg04_claveIncorrectaEInactivoNoAutentican" classname="com.bellaimagen.VerificacionE3Test" time="0.533" />
+  <testcase name="rg05_rolesDesconocidosNoEntran" classname="com.bellaimagen.VerificacionE3Test" time="0.007" />
+</testsuite>
