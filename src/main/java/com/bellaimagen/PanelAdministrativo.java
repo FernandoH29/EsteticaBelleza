@@ -19,8 +19,16 @@ import javafx.stage.Stage;
 
 public class PanelAdministrativo extends Application {
 
-    public static void mostrar() {
-        new PanelAdministrativo().start(new Stage());
+    private com.bellaimagen.modelo.Usuario usuario;
+
+    public static void mostrar(com.bellaimagen.modelo.Usuario autenticado) {
+        if (autenticado == null || !"Activo".equalsIgnoreCase(autenticado.getEstado())
+                || !com.bellaimagen.modelo.AccesoPersonal.puedeEntrar(autenticado.getRol())) {
+            throw new IllegalArgumentException("Se requiere una sesión de personal activa.");
+        }
+        PanelAdministrativo panel = new PanelAdministrativo();
+        panel.usuario = autenticado;
+        panel.start(new Stage());
     }
 
     private BorderPane panelPrincipal;
@@ -33,6 +41,10 @@ public class PanelAdministrativo extends Application {
 
     @Override
     public void start(Stage stage) {
+        if (usuario == null) {
+            com.bellaimagen.vista.LoginView.mostrar();
+            return;
+        }
 
         panelPrincipal = new BorderPane();
         panelPrincipal.setStyle("-fx-background-color: " + FONDO + ";");
@@ -117,8 +129,8 @@ public class PanelAdministrativo extends Application {
                     );
 
             dialogo.setTitle("Bella Imagen - Citas");
-            dialogo.setHeaderText("AdministraciÃ³n de citas");
-            dialogo.setContentText("Â¿QuÃ© deseas hacer?");
+            dialogo.setHeaderText("Administración de citas");
+            dialogo.setContentText("¿Qué deseas hacer?");
 
             dialogo.showAndWait().ifPresent(opcion -> {
                 if (opcion.equals("Agendar cita")) {
@@ -154,6 +166,9 @@ public class PanelAdministrativo extends Application {
                 version
         );
 
+        if (!com.bellaimagen.modelo.AccesoPersonal.administraCatalogos(usuario.getRol())) {
+            menuLateral.getChildren().removeAll(especialistas, servicios, permutas);
+        }
         panelPrincipal.setLeft(menuLateral);
     }
 
@@ -217,7 +232,7 @@ public class PanelAdministrativo extends Application {
 
     private void crearEncabezado() {
 
-        Label titulo = new Label("Panel de administracion");
+        Label titulo = new Label("ADMINISTRADOR".equals(usuario.getRol()) ? "Panel de administracion" : "Panel de recepción");
         titulo.setFont(Font.font("Arial", FontWeight.BOLD, 20));
         titulo.setTextFill(Color.web("#493B46"));
 
@@ -246,7 +261,7 @@ public class PanelAdministrativo extends Application {
         contenido.setPadding(new Insets(35));
         contenido.setStyle("-fx-background-color: " + FONDO + ";");
 
-        Label bienvenida = new Label("ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡Bienvenido a Bella Imagen!");
+        Label bienvenida = new Label("¡Bienvenido a Bella Imagen!");
         bienvenida.setFont(Font.font("Arial", FontWeight.BOLD, 27));
         bienvenida.setTextFill(Color.web("#493B46"));
 

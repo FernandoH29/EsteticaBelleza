@@ -3,6 +3,7 @@ package com.bellaimagen.vista;
 import com.bellaimagen.PanelAdministrativo;
 import com.bellaimagen.dao.UsuarioDAO;
 import com.bellaimagen.modelo.Usuario;
+import com.bellaimagen.modelo.AccesoPersonal;
 import java.sql.SQLException;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -89,7 +90,7 @@ public class LoginView {
                     return;
                 }
 
-                if (!"ADMINISTRADOR".equals(autenticado.getRol())) {
+                if (!AccesoPersonal.puedeEntrar(autenticado.getRol())) {
                     mensaje.setText("Tu cuenta no tiene acceso al panel administrativo.");
                     txtContrasena.clear();
                     return;
@@ -97,7 +98,7 @@ public class LoginView {
 
                 mensaje.setText("");
                 ventana.close();
-                PanelAdministrativo.mostrar();
+                PanelAdministrativo.mostrar(autenticado);
 
             } catch (SQLException ex) {
                 mensaje.setText("No se pudo conectar con la base de datos.");

@@ -1,6 +1,7 @@
 package com.bellaimagen.dao;
 
 import com.bellaimagen.conexion.Conexion;
+import com.bellaimagen.conexion.FabricaConexion;
 import com.bellaimagen.modelo.Cita;
 import com.bellaimagen.modelo.Servicio;
 
@@ -15,6 +16,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CitaDAO {
+
+    private final FabricaConexion conexiones;
+    public CitaDAO() { this(Conexion::conectar); }
+    public CitaDAO(FabricaConexion conexiones) {
+        this.conexiones = java.util.Objects.requireNonNull(conexiones);
+    }
 
     public int calcularDuracionTotal(List<Servicio> servicios) {
 
@@ -48,7 +55,7 @@ public class CitaDAO {
                 + "AND fecha_hora_fin > ? "
                 + "LIMIT 1";
 
-        try (Connection con = Conexion.conectar();
+        try (Connection con = conexiones.abrir();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setInt(1, idEspecialista);
@@ -95,7 +102,7 @@ public class CitaDAO {
                 + "(id_cita, id_servicio, precio_aplicado) "
                 + "VALUES (?, ?, ?)";
 
-        try (Connection con = Conexion.conectar()) {
+        try (Connection con = conexiones.abrir()) {
 
             con.setAutoCommit(false);
 
@@ -213,7 +220,7 @@ public class CitaDAO {
                 + "c.id_especialista, cl.nombre, e.nombre "
                 + "ORDER BY c.fecha_hora_inicio DESC";
 
-        try (Connection con = Conexion.conectar();
+        try (Connection con = conexiones.abrir();
              PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
 
@@ -265,23 +272,48 @@ public class CitaDAO {
 
         if (!"Programada".equals(nuevoEstado)
                 && !"En Atención".equals(nuevoEstado)
-                && !"Concluida".equals(nuevoEstado)) {
+                && !"Concluida".equals(nuevoEstado)
+                && !"Cancelada".equals(nuevoEstado)) {
 
             throw new IllegalArgumentException(
                     "El estado seleccionado no es válido."
             );
         }
 
-        String sql = "UPDATE CITA SET estado = ? "
-                + "WHERE id_cita = ?";
-
-        try (Connection con = Conexion.conectar();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-
-            ps.setString(1, nuevoEstado);
-            ps.setInt(2, idCita);
-
-            return ps.executeUpdate() > 0;
+        try (Connection con = conexiones.abrir()) {
+            con.setAutoCommit(false);
+            try {
+                String actual = "SELECT id_especialista, fecha_hora_inicio, fecha_hora_fin FROM CITA WHERE id_cita = ? FOR UPDATE";
+                int especialista;
+                Timestamp inicio;
+                Timestamp fin;
+                try (PreparedStatement ps = con.prepareStatement(actual)) {
+                    ps.setInt(1, idCita);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) { con.rollback(); return false; }
+                        especialista = rs.getInt(1); inicio = rs.getTimestamp(2); fin = rs.getTimestamp(3);
+                    }
+                }
+                if ("Programada".equals(nuevoEstado) || "En Atención".equals(nuevoEstado)) {
+                    String conflicto = "SELECT id_cita FROM CITA WHERE id_especialista = ? "
+                            + "AND id_cita <> ? AND estado IN ('Programada', 'En Atención') "
+                            + "AND fecha_hora_inicio < ? AND fecha_hora_fin > ? LIMIT 1 FOR UPDATE";
+                    try (PreparedStatement ps = con.prepareStatement(conflicto)) {
+                        ps.setInt(1, especialista); ps.setInt(2, idCita);
+                        ps.setTimestamp(3, fin); ps.setTimestamp(4, inicio);
+                        try (ResultSet rs = ps.executeQuery()) {
+                            if (rs.next()) throw new SQLException("CONFLICTO: El especialista ya tiene una cita en ese horario.");
+                        }
+                    }
+                }
+                try (PreparedStatement ps = con.prepareStatement("UPDATE CITA SET estado = ? WHERE id_cita = ?")) {
+                    ps.setString(1, nuevoEstado); ps.setInt(2, idCita);
+                    boolean actualizado = ps.executeUpdate() > 0;
+                    con.commit(); return actualizado;
+                }
+            } catch (SQLException ex) {
+                con.rollback(); throw ex;
+            } finally { con.setAutoCommit(true); }
         }
     }
 }

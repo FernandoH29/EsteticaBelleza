@@ -180,7 +180,8 @@ public class AgendaView {
                 FXCollections.observableArrayList(
                         "Programada",
                         "En Atención",
-                        "Concluida"
+                        "Concluida",
+                        "Cancelada"
                 )
         );
 
